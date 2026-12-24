@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -29,9 +29,9 @@ typedef NS_ENUM(NSUInteger, SelectTarget)
 @property (nonatomic) Csm::csmInt32 sceneIndex; //表示するシーンのインデックス値
 @property (nonatomic) SelectTarget renderTarget;
 @property (nonatomic) Csm::Rendering::CubismRenderTarget_Metal* renderBuffer;
-@property (nonatomic) LAppSprite* sprite;
-@property (nonatomic) LAppModelSprite* modelSprite;
-@property (nonatomic) MTLRenderPassDescriptor* renderPassDescriptor;
+@property (nonatomic, retain) LAppSprite* sprite;
+@property (nonatomic, retain) LAppModelSprite* modelSprite;
+@property (nonatomic, retain) MTLRenderPassDescriptor* renderPassDescriptor;
 @property (nonatomic) float clearColorR;
 @property (nonatomic) float clearColorG;
 @property (nonatomic) float clearColorB;

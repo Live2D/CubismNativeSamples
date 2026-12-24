@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -113,6 +113,7 @@ static bool InitializeSystem()
     // コールバック関数の登録
     glfwSetMouseButtonCallback(_window, EventHandler::OnMouseCallBack);
     glfwSetCursorPosCallback(_window, EventHandler::OnMouseCallBack);
+    glfwSetFramebufferSizeCallback(_window, EventHandler::FrameBufferResizeCallback);
 
     // ウィンドウサイズ記憶
     glfwGetWindowSize(_window, &_windowWidth, &_windowHeight);
@@ -192,7 +193,9 @@ void LoadModel(const std::string modelDirectoryName)
     // モデルデータの読み込み及び生成とセットアップを行う
     std::string json = ".model3.json";
     std::string fileName = modelDirectoryName + json;
-    static_cast<CubismUserModelExtend*>(_userModel)->LoadAssets(fileName.c_str(), _windowWidth, _windowHeight);
+    int framebufferWidth, framebufferHeight;
+    glfwGetFramebufferSize(_window, &framebufferWidth, &framebufferHeight);
+    static_cast<CubismUserModelExtend*>(_userModel)->LoadAssets(fileName.c_str(), framebufferWidth, framebufferHeight);
 
     // ユーザーモデルをMouseActionManagerへ渡す
     MouseActionManager::GetInstance()->SetUserModel(_userModel);
@@ -200,16 +203,19 @@ void LoadModel(const std::string modelDirectoryName)
 
 bool RecreateSwapchain()
 {
-    int width = 0, height = 0;
+    int windowWidth = 0, windowHeight = 0;
     if (VulkanManager::GetInstance()->GetIsWindowSizeChanged())
     {
-        glfwGetFramebufferSize(_window, &width, &height);
-        while (width == 0 || height == 0)
+        int framebufferWidth = 0, framebufferHeight = 0;
+        glfwGetFramebufferSize(_window, &framebufferWidth, &framebufferHeight);
+        while (framebufferWidth == 0 || framebufferHeight == 0)
         {
-            glfwGetFramebufferSize(_window, &width, &height);
             glfwWaitEvents();
+            glfwGetFramebufferSize(_window, &framebufferWidth, &framebufferHeight);
         }
+        glfwGetWindowSize(_window, &windowWidth, &windowHeight);
 
+        VulkanManager::GetInstance()->SetFrameBufferResized(false);
         VulkanManager::GetInstance()->RecreateSwapchain();
         Live2D::Cubism::Framework::Rendering::CubismRenderer_Vulkan::SetRenderTarget(
             VulkanManager::GetInstance()->GetSwapchainImage(),
@@ -218,12 +224,15 @@ bool RecreateSwapchain()
             VulkanManager::GetInstance()->GetSwapchainManager()->GetExtent()
         );
 
+        // 入力座標の変換行列を再設定
+        MouseActionManager::GetInstance()->ViewInitialize(windowWidth, windowHeight);
+
         // モデルのオフスクリーンのサイズを再設定
-        _userModel->SetRenderTargetSize(width, height);
+        _userModel->SetRenderTargetSize(framebufferWidth, framebufferHeight);
 
         // サイズを保存しておく
-        _windowWidth = width;
-        _windowHeight = height;
+        _windowWidth = windowWidth;
+        _windowHeight = windowHeight;
         VulkanManager::GetInstance()->SetIsWindowSizeChanged(false);
 
         return true;

@@ -12,6 +12,8 @@ if (CSM_MINIMUM_DEMO)
     ${CMAKE_CURRENT_SOURCE_DIR}/CubismUserModelExtend.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/MouseActionManager.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/MouseActionManager.hpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/LAppWindowColorSpace.mm
+    ${CMAKE_CURRENT_SOURCE_DIR}/LAppWindowColorSpace.hpp
   )
 else ()
   target_sources(${APP_NAME}
@@ -35,6 +37,8 @@ else ()
       ${CMAKE_CURRENT_SOURCE_DIR}/LAppView.cpp
       ${CMAKE_CURRENT_SOURCE_DIR}/LAppView.hpp
       ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp
+      ${CMAKE_CURRENT_SOURCE_DIR}/LAppWindowColorSpace.mm
+      ${CMAKE_CURRENT_SOURCE_DIR}/LAppWindowColorSpace.hpp
   )
 endif ()
 

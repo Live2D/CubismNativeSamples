@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -95,6 +95,11 @@ void LAppTextureManager::ReleaseTextures()
         glDeleteTextures(1, &(_texturesInfo[i]->id));
     }
 
+    ReleaseTexturesInfo();
+}
+
+void LAppTextureManager::ReleaseInvalidTextures()
+{
     ReleaseTexturesInfo();
 }
 

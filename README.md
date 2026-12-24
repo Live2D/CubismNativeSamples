@@ -109,27 +109,28 @@ Core : [CHANGELOG.md](Core/CHANGELOG.md)
 
 | Development Tool | Version |
 | --- | --- |
-| Android Studio | Panda 2 2025.3.2 |
-| DevEco Studio | 6.0.1.251 |
-| CMake | 3.31.8 |
-| Visual Studio 2017 | 15.9.78 |
-| Visual Studio 2019 | 16.11.54 |
-| Visual Studio 2022 | 17.14.29 |
-| Xcode | 26.3 |
+| Android Studio | Rabbit 3 2026.2.3 Patch 1 |
+| DevEco Studio | 6.1.1.280 |
+| CMake | 4.5.1 |
+| Visual Studio 2017 | 15.9.87 |
+| Visual Studio 2019 | 16.11.65 |
+| Visual Studio 2022 | 17.14.47 |
+| Visual Studio 2026 | 18.13.2 |
+| Xcode | 27.3 |
 
 ### Android
 
 | Android SDK tools | Version |
 | --- | --- |
-| Android NDK | 29.0.14206865 |
-| Android SDK | 36.1.0 |
+| Android NDK | 30.0.16248370 |
+| Android SDK | 37.0.0 |
 | CMake | 4.1.2 |
 
 ### HarmonyOS
 
 | HarmonyOS SDK tools | Version |
 | --- | --- |
-| HarmonyOS SDK | 6.0.1.112 |
+| HarmonyOS SDK | 7.0.0.111 |
 
 ### Linux
 
@@ -137,8 +138,8 @@ Core : [CHANGELOG.md](Core/CHANGELOG.md)
 | --- | --- | --- | --- |
 | Red Hat | Amazon Linux 2 | `amazonlinux:2` | 7.3.1 |
 | Red Hat | AlmaLinux | `almalinux:latest` | 11.4.1 |
-| Debian | Ubuntu 22.04.4 | `ubuntu:22.04` | 11.4.0 |
 | Debian | Ubuntu 24.04.3 | `ubuntu:24.04` | 13.3.0 |
+| Debian | Ubuntu 26.04.1 | `ubuntu:26.04` | 15.2.0 |
 
 #### Mesa library
 
@@ -154,20 +155,22 @@ Core : [CHANGELOG.md](Core/CHANGELOG.md)
 
 | Platform | Version |
 | --- | --- |
-| iOS / iPadOS | 26.4 |
-| macOS | 26.4 |
+| iOS / iPadOS | 27.3 |
+| macOS | 27.3 (*1) |
 | Windows 10 | 23H2 |
-| Windows 11 | 25H2 |
+| Windows 11 | 26H2 |
+
+*1 We have not verified the operation of builds for x86_64.
 
 ### Android
 
-| Version | Device | Tegra | 16KB page sizes *1 |
+| Version | Device | Tegra | 16KB page sizes (*2) |
 | --- | --- | --- | --- |
-| 16 | Pixel 9 | | ✔︎ |
-| 16 | Pixel 7a | |  |
+| 17 | Pixel 9 | | ✔︎ |
+| 17 | Pixel 7a | |  |
 | 7.1.1 | Nexus 9 | ✔︎ | |
 
-*1 This environment has been enabled using developer options.
+*2 This environment has been enabled using developer options.
 
 ### HarmonyOS
 
@@ -181,7 +184,7 @@ Core : [CHANGELOG.md](Core/CHANGELOG.md)
 | --- | --- | --- |
 | Red Hat | Amazon Linux | 2 |
 | Red Hat | AlmaLinux | 9 |
-| Debian | Ubuntu | 24.04.3 |
+| Debian | Ubuntu | 26.04.1 |
 
 ## Contributing
 

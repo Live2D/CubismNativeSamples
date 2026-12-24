@@ -3,6 +3,7 @@
 setlocal
 
 set XTK_VERSION=mar2022
+set MSVC_VERSION=2017
 
 set SCRIPT_PATH=%~dp0
 
@@ -11,7 +12,6 @@ call  "%SCRIPT_PATH%_setup_common.bat"
 if %errorlevel% neq 0 pause & exit /b %errorlevel%
 
 set SCRIPT_PATH=%~dp0
-set MSVC_VERSION=2017
 set MSVC_NUMBER=15
 set VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe
 set /a _MSVC_RANGE_S=MSVC_NUMBER

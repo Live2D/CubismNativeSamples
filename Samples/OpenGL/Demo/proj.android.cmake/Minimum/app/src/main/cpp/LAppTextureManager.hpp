@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -48,6 +48,12 @@ public:
     * 配列に存在する画像全てを解放する
     */
     void ReleaseTextures();
+
+    /**
+     * @brief   一部の環境でこのインスタンスが管理するリソースが破棄される場合があります。
+     *          このような場合に二重解放を避け無効になったリソースを破棄します。
+     */
+    void ReleaseInvalidTextures();
 
     /**
      * @brief 画像の解放

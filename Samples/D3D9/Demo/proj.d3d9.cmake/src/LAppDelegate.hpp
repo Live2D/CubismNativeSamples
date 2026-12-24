@@ -66,10 +66,18 @@ public:
     void Run();
 
     /**
-     * @brief   デバイス再作成 ウィンドウサイズ変更の時など
+     * @brief   デバイス再作成 フルスクリーン切替や Reset 失敗のフォールバック用
      *           ロスト対応の+α処理を行う
      */
     void RecreateDevice();
+
+    /**
+     * @brief   ウィンドウサイズ変更時に Device を維持したまま BackBuffer サイズを更新する。
+     *
+     * Reset() ベースで処理するため Cubism シェーダーは再生成されない。
+     * Reset に失敗した場合は RecreateDevice() にフォールバックする。
+     */
+    void ResizeDevice();
 
     /**
      * @brief   View情報を取得する。
@@ -88,8 +96,11 @@ public:
 
     /**
      * @brief   デバイスロスト対処中かどうか
+     *
+     * LostStep_Resize は Device が有効なまま Reset() を待っている状態のため
+     * 描画スキップ対象には含めない。
      */
-    bool IsLostStep() const { return _deviceLostStep != LostStep_None; }
+    bool IsLostStep() const { return _deviceLostStep != LostStep_None && _deviceLostStep != LostStep_Resize; }
 
     LAppTextureManager* GetTextureManager() { return _textureManager; }
 
@@ -120,6 +131,7 @@ private:
         LostStep_None,      ///< 平常
         LostStep_Lost,      ///< ロスト中
         LostStep_ReCreate,  ///< Deviceごと再作成
+        LostStep_Resize,    ///< ウィンドウサイズ変更（Reset で対応しシェーダーを維持する）
     };
 
     /**

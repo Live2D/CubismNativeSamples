@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -26,6 +26,8 @@ namespace LAppDefine {
     const csmFloat32 ViewLogicalMaxRight = 2.0f;
     const csmFloat32 ViewLogicalMaxBottom = -2.0f;
     const csmFloat32 ViewLogicalMaxTop = 2.0f;
+
+    const csmBool RenderTargetRetinaScaleEnable = true;
 
     // 相対パス
 #if !TARGET_OS_MACCATALYST

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -44,11 +44,6 @@ typedef struct
  */
 - (id)initWithMyVar:(float)x Y:(float)y Width:(float)width Height:(float)height
                     MaxWidth:(float)maxWidth MaxHeight:(float)maxHeight TextureId:(GLuint) textureId;
-
-/**
- * @brief 解放処理
- */
-- (void)dealloc;
 
 /**
  * @brief 描画する

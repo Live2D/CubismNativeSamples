@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -29,11 +29,6 @@
  * @brief 初期化
  */
 - (id)init;
-
-/**
- * @brief 解放処理
- */
-- (void)dealloc;
 
 /*
  * @brief タッチ開始時イベント

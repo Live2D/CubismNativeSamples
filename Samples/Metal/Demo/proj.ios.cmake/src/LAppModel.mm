@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -29,8 +29,10 @@
 #import "Motion/CubismEyeBlinkUpdater.hpp"
 #import "Motion/CubismPhysicsUpdater.hpp"
 #import "Motion/CubismPoseUpdater.hpp"
+#import "Utils/CubismRandom.hpp"
 
 using namespace Live2D::Cubism::Framework;
+using namespace Live2D::Cubism::Framework::Utils;
 using namespace Live2D::Cubism::Framework::DefaultParameterId;
 using namespace LAppDefine;
 
@@ -140,10 +142,12 @@ void LAppModel::LoadAssets(const csmChar* dir, const csmChar* fileName)
     SceneDelegate* sceneDelegate = [appDelegate getActiveSceneDelegate];
     ViewController* view = [sceneDelegate viewController];
 
+    const float width = view.view.frame.size.width;
+    const float height = view.view.frame.size.height;
+    // Retinaスケールを設定
     const CGFloat retinaScale = [[UIScreen mainScreen] scale];
-    // Retinaディスプレイサイズにするため倍率をかける
-    const float width = view.view.frame.size.width * retinaScale;
-    const float height = view.view.frame.size.height * retinaScale;
+    Rendering::CubismRenderer_Metal::SetRetinaScaleEnabled(RenderTargetRetinaScaleEnable);
+    Rendering::CubismRenderer_Metal::SetRetinaScale(retinaScale);
 
     CreateRenderer(width, height);
 
@@ -515,7 +519,7 @@ CubismMotionQueueEntryHandle LAppModel::StartRandomMotion(const csmChar* group, 
         return InvalidMotionQueueEntryHandleValue;
     }
 
-    csmInt32 no = rand() % _modelSetting->GetMotionCount(group);
+    csmInt32 no = CubismRandom::RandomPositiveInt32() % _modelSetting->GetMotionCount(group);
 
     return StartMotion(group, no, priority, onFinishedMotionHandler, onBeganMotionHandler);
 }
@@ -591,7 +595,7 @@ void LAppModel::SetRandomExpression()
         return;
     }
 
-    csmInt32 no = rand() % _expressions.GetSize();
+    csmInt32 no = CubismRandom::RandomPositiveInt32() % _expressions.GetSize();
     csmMap<csmString, ACubismMotion*>::const_iterator map_ite;
     csmInt32 i = 0;
     for (map_ite = _expressions.Begin(); map_ite != _expressions.End(); map_ite++)
@@ -614,10 +618,14 @@ void LAppModel::ReloadRenderer()
     SceneDelegate* sceneDelegate = [appDelegate getActiveSceneDelegate];
     ViewController* view = [sceneDelegate viewController];
 
+    const float width = view.view.frame.size.width;
+    const float height = view.view.frame.size.height;
+
     const CGFloat retinaScale = [[UIScreen mainScreen] scale];
-    // Retinaディスプレイサイズにするため倍率をかける
-    const float width = view.view.frame.size.width * retinaScale;
-    const float height = view.view.frame.size.height * retinaScale;
+    // Retinaスケールを設定
+    Rendering::CubismRenderer_Metal::SetRetinaScaleEnabled(RenderTargetRetinaScaleEnable);
+    Rendering::CubismRenderer_Metal::SetRetinaScale(retinaScale);
+
     CreateRenderer(width, height);
 
     SetupTextures();

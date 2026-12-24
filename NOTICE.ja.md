@@ -4,28 +4,23 @@
 
 # お知らせ
 
+## [注意事項] macOS x86_64向けビルド対応について (2026-12-24)
+
+Cubism 5 SDK for Native R6 より、macOS x86_64 及び iOS Simulator x86_64 向けビルドは非推奨となります。
+今後のリリースでサポートを終了し、Apple Silicon (ARM64)向けビルドのみ対応いたします。
+
+終了時期について、詳しくは今後のリリースをもってお知らせいたします。
+
+
 ## [注意事項] Visual Studio 2017 ビルドについて (2025-05-29)
 
 Visual Studio 2017 は Windows 10 SDK 10.0.17763.0 までの提供となっており、その状態では実行に問題が発生する場合がございます。
 Visual Studio 2017 で動作させる場合は手動でWindows SDKの最新版をインストールしてご利用ください。
 
-## [注意事項] Mac CatalystにおけるMetalレンダラのビルドについて (2025-05-29)
 
-Mac CatalystにおけるMetalレンダラのビルドにつきまして、CMakeが3.27未満でないとNSURLが見つからないというエラーが発生する現象を確認しております。
-本プラットフォーム利用時はCMakeを3.26以前をご利用ください。
+## [注意事項] iOS ARM ビルドについて (2026-12-24 更新)
 
-## [注意事項] CMake 4.0 の対応について (2025-05-29)
-
-CMake 4.0対応につきまして、本製品で利用している `GLEW 2.2.0` がCMake 4.0に対応していないため、本サンプルはCMake 4.0に対応しておりません。
-GLEWが対応され次第追従いたしますのであらかじめご了承ください。
-
-詳しくは以下のissueをご参照ください。
-
-* [GLEW issue](https://github.com/nigels-com/glew/issues/432)
-
-## [注意事項] iOS ARM ビルドについて (2025-05-29)
-
-iOS実機端末で利用する ARM ビルドにつきまして、Cubism SDK for Nativeで使用している ios-cmake 4.5.0 の影響で実機端末へのインストール時にエラーが発生することを確認しております。
+iOS実機端末で利用する ARM ビルドにつきまして、Cubism SDK for Nativeで使用している ios-cmake 4.6.1 の影響で実機端末へのインストール時にエラーが発生することを確認しております。
 詳細については継続して調査いたします。
 
 ### 回避方法
@@ -34,7 +29,7 @@ iOS実機端末で利用する ARM ビルドにつきまして、Cubism SDK for 
 
 2. .xcodeproj の設定画面にて TARGETS で Demo 等ビルドするアプリを選択し、Build Setting > User-Defined から以下をすべてYESに変更する
   2.1. CODE_SIGNING_ALLOWED 及びそのツリー内部
-  2.2. CODE_SIGNING_REQUIED 及びそのツリー内部
+  2.2. CODE_SIGNING_REQUIRED 及びそのツリー内部
 
 
 ## [注意事項] Cubism SDK for NativeのCocos2d-xサポートについて (2024-12-19)
@@ -62,17 +57,6 @@ Linux OpenGL環境をご利用の方は、引き続き通常通りX11向けビ�
 詳しくは以下のissueを参照ください。
 
 * [GLEW issue](https://github.com/nigels-com/glew/issues/172)
-
-
-## [注意事項] Metal の Mac Catalyst のビルドエラーについて (2024-01-25)
-
-MetalのMac Catalystのビルド時にエラーが発生する場合がございます。
-具体的には`cmake3.27.0`以上を使用してプロジェクトを生成した際に`'Foundation/NSURLHandle.h' file not found`といったエラーが発生いたします。
-詳細については継続して調査いたします。
-
-### 回避方法
-
-* cmakeを3.27未満のバージョンで使用する
 
 
 ## [注意事項] Metal の macOSサンプルビルドにおけるメモリリークについて (2021-12-09)

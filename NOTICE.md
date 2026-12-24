@@ -4,28 +4,23 @@
 
 # Notices
 
+## [Caution] Regarding macOS x86_64 Builds (2026-12-24)
+
+Starting with Cubism 5 SDK for Native R6, builds for macOS x86_64 and iOS Simulator x86_64 are deprecated.
+Support will be discontinued in a future release, and only builds for Apple Silicon (ARM64) will be supported.
+
+The discontinuation date will be announced in a future release.
+
+
 ## [Notes] Building with Visual Studio 2017 (2025-05-29)
 
 Visual Studio 2017 provides Windows 10 SDK versions up to 10.0.17763.0 only, which may cause execution issues in some situations.  
 If you are building on Visual Studio 2017, please manually install and use the latest version of the Windows SDK.
 
-## [Notes] Building Metal Renderer for Mac Catalyst (2025-05-29)
 
-When building Metal renderer for Mac Catalyst, an issue has been confirmed in which an error ("NSURL not found") occurs with CMake versions 3.27 or higher.  
-If you're utilizing this platform, please use CMake version 3.26 or earlier.
+## [Caution] Regarding iOS ARM Builds (Updated 2026-12-24)
 
-## [Caution] Support for CMake 4.0 in Linux OpenGL Environment (2025-05-29)
-
-Regarding support for CMake 4.0, the product currently uses `GLEW 2.2.0`, which does not support CMake 4.0.
-Therefore, this sample is not compatible with CMake 4.0. We will update accordingly once GLEW supports it, so please be aware of this in advance.
-
-Please refer to the issue below for details.
-
-* [GLEW issue](https://github.com/nigels-com/glew/issues/432)
-
-## [Caution] Regarding iOS ARM Builds (2025-05-29)
-
-Regarding ARM builds for deployment on physical iOS devices, we have identified an issue causing installation errors on devices due to ios-cmake 4.5.0 used in Cubism SDK for Native.
+Regarding ARM builds for deployment on physical iOS devices, we have identified an issue causing installation errors on devices due to ios-cmake 4.6.1 used in Cubism SDK for Native.
 We are continuing to investigate this issue.
 
 ### Workaround
@@ -62,17 +57,6 @@ If you are using the Linux OpenGL environment, please continue to use the X11 bu
 Please refer to the issue below for details.
 
 * [GLEW issue](https://github.com/nigels-com/glew/issues/172)
-
-
-## [Caution] Mac Catalyst build error for Metal (2024-01-25)
-
-There is an error when building Mac Catalyst for Metal.
-Specifically, when generating a project using `cmake3.27.0` or higher, errors such as `'Foundation/NSURLHandle.h' file not found` will occur.
-We will continue to investigate the details.
-
-### Workaround
-
-* Use cmake with versions less than 3.27
 
 
 ## [Caution] Memory leak in macOS sample builds of Metal (2021-12-09)

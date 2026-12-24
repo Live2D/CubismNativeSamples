@@ -60,7 +60,7 @@ CubismUserModelExtend::~CubismUserModelExtend()
     delete _textureManager;
 }
 
-void CubismUserModelExtend::LoadAssets(const Csm::csmChar* fileName, const csmInt32 windowWidth, const csmInt32 windowHeight)
+void CubismUserModelExtend::LoadAssets(const Csm::csmChar* fileName, const csmInt32 framebufferWidth, const csmInt32 framebufferHeight)
 {
     csmSizeInt size;
     const csmString path = csmString(_currentModelDirectory.c_str()) + fileName;
@@ -70,10 +70,10 @@ void CubismUserModelExtend::LoadAssets(const Csm::csmChar* fileName, const csmIn
     DeleteBuffer(buffer, path.GetRawString());
 
     // モデルの生成
-    SetupModel(windowWidth, windowHeight);
+    SetupModel(framebufferWidth, framebufferHeight);
 }
 
-void CubismUserModelExtend::SetupModel(const csmInt32 windowWidth, const csmInt32 windowHeight)
+void CubismUserModelExtend::SetupModel(const csmInt32 framebufferWidth, const csmInt32 framebufferHeight)
 {
     _updating = true;
     _initialized = false;
@@ -208,7 +208,7 @@ void CubismUserModelExtend::SetupModel(const csmInt32 windowWidth, const csmInt3
     _motionManager->StopAllMotions();
 
     // レンダラの作成
-    CreateRenderer(windowWidth, windowHeight);
+    CreateRenderer(framebufferWidth, framebufferHeight);
 
     // テクスチャのセットアップ
     SetupTextures();

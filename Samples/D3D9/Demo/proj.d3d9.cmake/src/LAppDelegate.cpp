@@ -241,7 +241,9 @@ void LAppDelegate::InitializeCubism()
 
     LAppPal::UpdateTime();
 
-    _view->InitializeSprite();
+    int clientWidth, clientHeight;
+    GetClientSize(clientWidth, clientHeight);
+    _view->InitializeSprite(clientWidth, clientHeight);
 }
 
 void LAppDelegate::StartFrame()
@@ -250,6 +252,12 @@ void LAppDelegate::StartFrame()
     アプリのフレーム先頭処理 他の描画物がある体での各種設定、
     レンダーターゲットクリアなど
     */
+
+    // ウィンドウサイズ変更要求があれば描画前に Reset() で対応する（投影とバックバッファの寸法を一致させるため）
+    if (_deviceLostStep == LostStep::LostStep_Resize)
+    {
+        ResizeDevice();
+    }
 
     // デバイス未設定
     if (!_device)
@@ -285,7 +293,11 @@ void LAppDelegate::EndFrame()
 
         if(result== D3DERR_DEVICELOST)
         {// ロスト中
-            if(_deviceLostStep == LostStep::LostStep_None)
+            // LostStep_Resize で Reset 前のクリーンアップを行う前に
+            // Present がデバイスロストを返した場合も D3DPOOL_DEFAULT を解放する必要があるため
+            // LostStep_Resize 状態もクリーンアップ対象に含める
+            if(_deviceLostStep == LostStep::LostStep_None
+                || _deviceLostStep == LostStep::LostStep_Resize)
             {
                 // Viewロスト処理
                 _view->OnDeviceLost();
@@ -327,8 +339,13 @@ void LAppDelegate::EndFrame()
 
                 if (SUCCEEDED(result))
                 {
+                    // 描画のパラメータをウィンドウサイズに合わせて新設定
+                    int clientWidth, clientHeight;
+                    GetClientSize(clientWidth, clientHeight);
+                    _view->Initialize(clientWidth, clientHeight);
+
                     // スプライト再作成
-                    _view->InitializeSprite();
+                    _view->InitializeSprite(clientWidth, clientHeight);
                     // レンダラー再生
                     LAppLive2DManager::GetInstance()->RestoreDeviceLost(_device);
 
@@ -390,7 +407,7 @@ void LAppDelegate::EndFrame()
                 _view->Initialize(clientWidth, clientHeight);
 
                 // スプライト再作成
-                _view->InitializeSprite();
+                _view->InitializeSprite(clientWidth, clientHeight);
                 // レンダラー再生
                 LAppLive2DManager::GetInstance()->RestoreDeviceLost(_device);
 
@@ -451,6 +468,66 @@ void LAppDelegate::RecreateDevice()
     _lostCounter = 0;
 }
 
+void LAppDelegate::ResizeDevice()
+{
+    // ロスト中や再作成中で Device がない場合は何もしない。
+    // フラグはクリアし、復帰フローに干渉しないようにする。
+    if (_device == NULL)
+    {
+        _deviceLostStep = LostStep::LostStep_None;
+        return;
+    }
+
+    // 現クライアントサイズ取得
+    int nowWidth, nowHeight;
+    GetClientSize(nowWidth, nowHeight);
+
+    // 最小化中などサイズ 0 は次フレームに持ち越す
+    if (nowWidth == 0 || nowHeight == 0)
+    {
+        // _deviceLostStep は LostStep_Resize のまま、次フレームで再試行
+        return;
+    }
+
+    // Reset 前に D3DPOOL_DEFAULT のリソースを解放する（Cubism シェーダーと Renderer 本体は温存する）
+    // Viewのスプライト・D3DX Effect・オフスクリーンRT解放
+    _view->OnDeviceLost();
+    // 各モデルのRenderer内部RT解放
+    LAppLive2DManager::GetInstance()->OnBeforeDeviceReset();
+    // テクスチャ全開放
+    _textureManager->ReleaseTextures();
+    // Frameworkが管理するオフスクリーンRTの解放とEffectのロスト処理
+    Csm::Rendering::CubismDeviceInfo_D3D9::OnBeforeDeviceReset(_device);
+
+    // 新しいクライアントサイズでResetする
+    _presentParameters.BackBufferWidth = static_cast<UINT>(nowWidth);
+    _presentParameters.BackBufferHeight = static_cast<UINT>(nowHeight);
+    HRESULT hr = _device->Reset(&_presentParameters);
+    if (FAILED(hr))
+    {
+        LAppPal::PrintLogLn("Fail Direct3D Reset on resize 0x%x", hr);
+        // Resetに失敗した場合はデバイスを再生成する
+        RecreateDevice();
+        return;
+    }
+
+    // Effectの内部リソースを再取得する
+    Csm::Rendering::CubismDeviceInfo_D3D9::OnAfterDeviceReset(_device);
+
+    // Viewのサイズ反映
+    _view->Initialize(nowWidth, nowHeight);
+
+    // スプライトの再作成
+    _view->InitializeSprite(nowWidth, nowHeight);
+
+    // 各モデルへ新サイズを反映し、テクスチャを再ロードして再Bindする
+    LAppLive2DManager::GetInstance()->OnAfterDeviceReset(
+        static_cast<csmUint32>(nowWidth),
+        static_cast<csmUint32>(nowHeight));
+
+    _deviceLostStep = LostStep::LostStep_None;
+}
+
 LRESULT WINAPI LAppDelegate::MsgProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     switch (msg)
@@ -464,10 +541,15 @@ LRESULT WINAPI LAppDelegate::MsgProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM 
         return 0;
 
     case WM_SIZE:   // ウィンドウサイズ変更
-        if(s_instance != NULL && s_instance->_view!=NULL && s_instance->_device)
+        if(s_instance != NULL && s_instance->_view!=NULL && s_instance->_device
+            && s_instance->_deviceLostStep != LostStep::LostStep_Lost
+            && s_instance->_deviceLostStep != LostStep::LostStep_ReCreate
+            && !s_instance->_isFullScreen)
         {// _device作成前にCreateWindowをやった時もここに来るので、_deviceのNullチェックは必須
-            // デバイス再作成通知
-            s_instance->RecreateDevice();
+         // ロスト中・Device再作成中はリサイズ要求を出さない（_device が NULL になっているため）
+         // フルスクリーン中の WM_SIZE はモード切替に伴うもののため対象外（切替は RecreateDevice で処理する）
+            // 実際の Reset() は次フレームの StartFrame() 先頭で処理する
+            s_instance->_deviceLostStep = LostStep::LostStep_Resize;
         }
         return 0;
 

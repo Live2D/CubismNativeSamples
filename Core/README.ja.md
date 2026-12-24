@@ -63,6 +63,7 @@ Core
 | 141 | Visual Studio 2017 |
 | 142 | Visual Studio 2019 |
 | 143 | Visual Studio 2022 |
+| 145 | Visual Studio 2026 |
 
 また、サフィックスライブラリ（`_MD`、`_MDd`、`_MT`、`_MTd`）は、ライブラリのコンパイルに使用される[ランタイムライブラリの使用](https://docs.microsoft.com/en-us/cpp/build/reference/md-mt-ld-use-run-time-library) オプションを参照します。
 

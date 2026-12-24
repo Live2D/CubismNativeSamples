@@ -174,14 +174,6 @@ void CubismSprite::RenderImmidiate(LPDIRECT3DDEVICE9 device, int maxWidth, int m
     }
 }
 
-void CubismSprite::ResetRect(float x, float y, float width, float height)
-{
-    _rect.left = (x - width * 0.5f);
-    _rect.right = (x + width * 0.5f);
-    _rect.up = (y + height * 0.5f);
-    _rect.down = (y - height * 0.5f);
-}
-
 void CubismSprite::SetColor(float r, float g, float b, float a)
 {
     _color = D3DXVECTOR4(r, g, b, a);

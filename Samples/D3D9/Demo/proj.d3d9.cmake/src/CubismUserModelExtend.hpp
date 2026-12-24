@@ -67,6 +67,13 @@ public:
     */
     Csm::Rendering::CubismRenderTarget_D3D9& GetRenderBuffer();
 
+    /**
+    * @brief テクスチャをロードする
+    *
+    * Reset 後にテクスチャを再ロードしレンダラーへ再 Bind するため public で公開する。
+    */
+    void SetupTextures();
+
 private:
     /**
     * @brief パスを作成
@@ -119,12 +126,6 @@ private:
     * モデルのパラメータの情報を更新する
     */
     void ModelParamUpdate();
-
-    /**
-    * @brief テクスチャをロードする
-    *
-    */
-    void SetupTextures();
 
     /**
     * @brief モーションデータをグループ名から一括でロードする。

@@ -104,11 +104,16 @@ LRESULT WINAPI MsgProc(HWND wnd, UINT msg, WPARAM wParam, LPARAM lParam)
         return 0;
 
     case WM_SIZE:   // ウィンドウサイズ変更
-        if (MouseActionManager_Common::GetInstance() && CubismDirectXRenderer::GetInstance()->_device && CubismDirectXView::GetInstance())
+        if (MouseActionManager_Common::GetInstance() && CubismDirectXRenderer::GetInstance()->_device && CubismDirectXView::GetInstance()
+            && CubismDirectXRenderer::GetInstance()->_deviceLostStep != CubismDirectXRenderer::LostStep::LostStep_Lost
+            && CubismDirectXRenderer::GetInstance()->_deviceLostStep != CubismDirectXRenderer::LostStep::LostStep_ReCreate
+            && !CubismDirectXRenderer::GetInstance()->_isFullScreen)
         {
             // _device作成前にCreateWindowをやった時もここに来るので、_deviceのNullチェックは必須
-            // Resize指示を出す
-            CubismDirectXRenderer::GetInstance()->RecreateDevice();
+            // ロスト中・Device再作成中はリサイズ要求を出さない（_device が NULL になっているため）
+            // フルスクリーン中の WM_SIZE はモード切替に伴うもののため対象外（切替は RecreateDevice で処理する）
+            // 実際の Reset() は次フレームの StartFrame() 呼び出し前で処理する
+            CubismDirectXRenderer::GetInstance()->_deviceLostStep = CubismDirectXRenderer::LostStep::LostStep_Resize;
         }
         return 0;
 
@@ -341,6 +346,12 @@ void Run()
             // 時間更新
             LAppPal::UpdateTime();
 
+            // ウィンドウサイズ変更要求があれば描画前に Reset() で対応する（投影とバックバッファの寸法を一致させるため）
+            if (directXRenderer->_deviceLostStep == CubismDirectXRenderer::LostStep::LostStep_Resize)
+            {
+                directXRenderer->ResizeDevice(_userModel);
+            }
+
             // 画面クリアなど
             directXRenderer->StartFrame();
 
@@ -348,7 +359,7 @@ void Run()
             CubismDirectXView::GetInstance()->Render(_userModel);
 
             // フレーム末端処理
-            directXRenderer->EndFrame(_userModel);
+            directXRenderer->EndFrame();
 
             // アプリケーション終了メッセージでウィンドウを破棄する
             if (directXRenderer->_isEnd && directXRenderer->_windowHandle != nullptr)

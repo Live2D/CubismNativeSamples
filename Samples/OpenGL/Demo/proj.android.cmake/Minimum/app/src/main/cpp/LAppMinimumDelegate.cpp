@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -13,7 +13,10 @@
 #include "LAppDefine.hpp"
 #include "LAppMinimumLive2DManager.hpp"
 #include "LAppTextureManager.hpp"
+#include "LAppMinimumModel.hpp"
 #include "JniBridgeC.hpp"
+
+#include <Rendering/OpenGL/CubismShader_OpenGLES2.hpp>
 
 using namespace Csm;
 using namespace std;
@@ -46,9 +49,7 @@ void LAppMinimumDelegate::ReleaseInstance()
 
 void LAppMinimumDelegate::OnStart()
 {
-    _textureManager = new LAppTextureManager();
-    _view = new LAppMinimumView();
-    LAppPal::UpdateTime();
+    _isActive = true;
 }
 
 void LAppMinimumDelegate::OnPause()
@@ -112,8 +113,39 @@ void LAppMinimumDelegate::OnSurfaceCreate()
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
+    if (_textureManager == nullptr)
+    {
+        _textureManager = new LAppTextureManager();
+    }
+    else
+    {
+        // 無効になっているOpenGLリソースを破棄
+        _textureManager->ReleaseInvalidTextures();
+    }
+    if (_view != NULL)
+    {
+        delete _view;
+    }
+    _view = new LAppMinimumView();
+    LAppPal::UpdateTime();
+
     //Initialize cubism
-    CubismFramework::Initialize();
+    if (!CubismFramework::IsInitialized())
+    {
+        CubismFramework::Initialize();
+    }
+
+    // 無効になっているOpenGLリソースを破棄
+    Live2D::Cubism::Framework::Rendering::CubismShader_OpenGLES2::GetInstance()->ReleaseInvalidShaderProgram();
+    // シェーダコードを再読み込みするためにインスタンスを破棄しておく
+    Live2D::Cubism::Framework::Rendering::CubismShader_OpenGLES2::DeleteInstance();
+
+    LAppMinimumLive2DManager* live2DManager = LAppMinimumLive2DManager::GetInstance();
+    LAppMinimumModel* model = live2DManager->GetModel();
+    if (model)
+    {
+        model->ReloadRenderer();
+    }
 }
 
 void LAppMinimumDelegate::OnSurfaceChanged(float width, float height)
@@ -127,8 +159,6 @@ void LAppMinimumDelegate::OnSurfaceChanged(float width, float height)
     _view->InitializeSprite();
     // オフスクリーンのサイズ変更
     LAppMinimumLive2DManager::GetInstance()->SetRenderTargetSize(width, height);
-
-    _isActive = true;
 }
 
 LAppMinimumDelegate::LAppMinimumDelegate():
@@ -138,14 +168,10 @@ LAppMinimumDelegate::LAppMinimumDelegate():
     _mouseY(0.0f),
     _isActive(true),
     _textureManager(nullptr),
-    _view(nullptr)
+    _view(nullptr),
+    _width(0),
+    _height(0)
 {
-    // setup view
-    int width,height;
-    glViewport(0, 0, width, height);
-    _width = width;
-    _height = height;
-
     // Setup Cubism
     _cubismOption.LogFunction = LAppPal::PrintMessageLn;
     _cubismOption.LoggingLevel = LAppDefine::CubismLoggingLevel;

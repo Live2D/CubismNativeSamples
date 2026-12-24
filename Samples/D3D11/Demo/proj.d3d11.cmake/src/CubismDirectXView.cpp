@@ -113,6 +113,8 @@ void CubismDirectXView::Render(CubismUserModel* userModel)
 
 void CubismDirectXView::InitializeSprite()
 {
+    ReleaseSprite();
+
     CubismDirectXRenderer::GetInstance()->GetClientSize(_windowWidth, _windowHeight);
     float x = _windowWidth * 0.5f;
     float y = _windowHeight * 0.5f;

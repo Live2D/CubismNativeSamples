@@ -69,16 +69,6 @@ public:
     void RenderImmidiate(LPDIRECT3DDEVICE9 device, int maxWidth, int maxHeight, LPDIRECT3DTEXTURE9 texture) const;
 
     /**
-    * @brief サイズ再設定
-    *
-    * @param[in]       x            x座標
-    * @param[in]       y            y座標
-    * @param[in]       width        横幅
-    * @param[in]       height       高さ
-    */
-    void ResetRect(float x, float y, float width, float height);
-
-    /**
     * @brief 色設定
     *
     * @param[in]       r (0.0~1.0)

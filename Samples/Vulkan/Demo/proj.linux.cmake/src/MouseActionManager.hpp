@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -18,6 +18,7 @@
 #include "LAppDefine.hpp"
 #include "TouchManager_Common.hpp"
 #include "MouseActionManager_Common.hpp"
+#include "VulkanManager.hpp"
 
 /**
 * @brief マウスの動作を通知するクラス
@@ -83,5 +84,13 @@ public:
     static void OnMouseCallBack(GLFWwindow* window, double x, double y)
     {
         MouseActionManager::GetInstance()->OnMouseCallBack(window, x, y);
+    }
+
+    /**
+    * @brief   glfwSetFramebufferSizeCallback用コールバック関数。
+    */
+    static void FrameBufferResizeCallback(GLFWwindow* window, int width, int height)
+    {
+        VulkanManager::GetInstance()->SetFrameBufferResized(true);
     }
 };

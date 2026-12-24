@@ -44,10 +44,10 @@ LAppView::~LAppView()
     _renderBuffer.DestroyRenderTarget();
 
     ReleaseSprite();
-    _shader->ReleaseShader();
 
-   if (_shader)
+    if (_shader)
     {
+        _shader->ReleaseShader();
         delete _shader;
     }
     if (_touchManager)
@@ -84,6 +84,12 @@ void LAppView::Render()
     // スプライト描画
     int width, height;
     LAppDelegate::GetInstance()->GetClientSize(width, height);
+
+    // 最小化などでクライアントサイズが 0 のときは投影行列が 0 除算になるため描画をスキップする
+    if (width == 0 || height == 0)
+    {
+        return;
+    }
 
     {
         IDirect3DTexture9* texture = NULL;
@@ -130,7 +136,7 @@ void LAppView::Render()
     }
 }
 
-void LAppView::InitializeSprite()
+void LAppView::InitializeSprite(int width, int height)
 {
     // シェーダ作成
     _shader = new LAppSpriteShader();
@@ -138,9 +144,6 @@ void LAppView::InitializeSprite()
     {
         return;
     }
-
-    int width, height;
-    LAppDelegate::GetInstance()->GetClientSize(width, height);
 
     LAppTextureManager* textureManager = LAppDelegate::GetInstance()->GetTextureManager();
     const string resourcesPath = ResourcesPath;

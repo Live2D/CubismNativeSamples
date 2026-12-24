@@ -12,7 +12,9 @@ This is a sample implementation of an application implemented with DirectX 11.
 | Development Kit | Visual Studio | Version |
 | --- | --- | --- |
 | [DirectXTK] | 2017 | March 24, 2022 |
-| [DirectXTK] | 2019 / 2022 | December 31, 2023 |
+| [DirectXTK] | 2019 | October 27, 2025 |
+| [DirectXTK] | 2022 | May 7, 2026 |
+| [DirectXTK] | 2026 | May 7, 2026 |
 
 For other development environments and operation environments, see [README.md](/README.md) in the top directory.
 
@@ -73,6 +75,11 @@ Download DirectXTK and build the library by running the script in the `script` d
 | 2017 | `setup_msvc2017.bat` |
 | 2019 | `setup_msvc2019.bat` |
 | 2022 | `setup_msvc2022.bat` |
+| 2026 | `setup_msvc2026.bat` |
+
+DirectXTK is saved for each Visual Studio version in the `DirectXTK_<Visual Studio version>` directory (e.g. `DirectXTK_2022`).
+If the directory already exists and its version matches the script, the download is skipped.
+If the version differs, the directory is deleted and DirectXTK is downloaded again.
 
 You can specify the library version by changing `XTK_VERSION` in the script.
 

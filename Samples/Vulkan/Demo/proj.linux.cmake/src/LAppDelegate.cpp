@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -87,10 +87,21 @@ bool LAppDelegate::Initialize()
     glfwSetFramebufferSizeCallback(_window, EventHandler::FrameBufferResizeCallback);
 
     // ウィンドウサイズ記憶
-    int width, height;
-    glfwGetWindowSize(_window, &width, &height);
-    _windowWidth = width;
-    _windowHeight = height;
+    int windowWidth, windowHeight;
+    glfwGetWindowSize(_window, &windowWidth, &windowHeight);
+    _windowWidth = windowWidth;
+    _windowHeight = windowHeight;
+
+    // フレームバッファサイズ記憶
+    int framebufferWidth = 0, framebufferHeight = 0;
+    glfwGetFramebufferSize(_window, &framebufferWidth, &framebufferHeight);
+    while (framebufferWidth == 0 || framebufferHeight == 0)
+    {
+        glfwWaitEvents();
+        glfwGetFramebufferSize(_window, &framebufferWidth, &framebufferHeight);
+    }
+    _framebufferWidth = framebufferWidth;
+    _framebufferHeight = framebufferHeight;
 
     //setup cubism
     _cubismOption.LogFunction = LAppPal::PrintMessage;
@@ -115,7 +126,7 @@ bool LAppDelegate::Initialize()
     );
 
     //AppViewの初期化
-    _view->Initialize(width, height);
+    _view->Initialize(windowWidth, windowHeight);
 
     SetExecuteAbsolutePath();
 
@@ -125,8 +136,7 @@ bool LAppDelegate::Initialize()
     //load sprite
     _view->InitializeSprite();
 
-
-    LAppLive2DManager::GetInstance()->SetRenderTargetSize(width, height);
+    LAppLive2DManager::GetInstance()->SetRenderTargetSize(_framebufferWidth, _framebufferHeight);
 
     return GL_TRUE;
 }
@@ -151,15 +161,17 @@ void LAppDelegate::Release()
 
 bool LAppDelegate::RecreateSwapchain()
 {
-    int width = 0, height = 0;
+    int windowWidth = 0, windowHeight = 0;
     if (VulkanManager::GetInstance()->GetIsWindowSizeChanged())
     {
-        glfwGetFramebufferSize(_window, &width, &height);
-        while (width == 0 || height == 0)
+        int framebufferWidth = 0, framebufferHeight = 0;
+        glfwGetFramebufferSize(_window, &framebufferWidth, &framebufferHeight);
+        while (framebufferWidth == 0 || framebufferHeight == 0)
         {
-            glfwGetFramebufferSize(_window, &width, &height);
             glfwWaitEvents();
+            glfwGetFramebufferSize(_window, &framebufferWidth, &framebufferHeight);
         }
+        glfwGetWindowSize(_window, &windowWidth, &windowHeight);
 
         VulkanManager::GetInstance()->RecreateSwapchain();
         Live2D::Cubism::Framework::Rendering::CubismRenderer_Vulkan::SetRenderTarget(
@@ -170,16 +182,18 @@ bool LAppDelegate::RecreateSwapchain()
         );
 
         // AppViewの初期化
-        _view->Initialize(width, height);
+        _view->Initialize(windowWidth, windowHeight);
         // スプライトサイズを再設定
-        _view->ResizeSprite(width, height);
+        _view->ResizeSprite(windowWidth, windowHeight);
         // オフスクリーンを再作成する
         _view->DestroyRenderTarget();
         // モデルのオフスクリーンのサイズを再設定
-        LAppLive2DManager::GetInstance()->SetRenderTargetSize(width, height);
+        LAppLive2DManager::GetInstance()->SetRenderTargetSize(framebufferWidth, framebufferHeight);
         // サイズを保存しておく
-        _windowWidth = width;
-        _windowHeight = height;
+        _windowWidth = windowWidth;
+        _windowHeight = windowHeight;
+        _framebufferWidth = framebufferWidth;
+        _framebufferHeight = framebufferHeight;
         VulkanManager::GetInstance()->SetIsWindowSizeChanged(false);
         return true;
     }
@@ -223,7 +237,9 @@ LAppDelegate::LAppDelegate():
     _mouseY(0.0f),
     _isEnd(false),
     _windowWidth(0),
-    _windowHeight(0)
+    _windowHeight(0),
+    _framebufferWidth(0),
+    _framebufferHeight(0)
 {
     _executeAbsolutePath = "";
     _view = new LAppView();

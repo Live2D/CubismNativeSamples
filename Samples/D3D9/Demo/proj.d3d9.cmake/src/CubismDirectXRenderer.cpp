@@ -120,6 +120,78 @@ void CubismDirectXRenderer::RecreateDevice()
     _lostCounter = 0;
 }
 
+void CubismDirectXRenderer::ResizeDevice(CubismUserModel* userModel)
+{
+    // ロスト中や再作成中で Device がない場合は何もしない
+    if (_device == NULL)
+    {
+        _deviceLostStep = LostStep::LostStep_None;
+        return;
+    }
+
+    int nowWidth, nowHeight;
+    GetClientSize(nowWidth, nowHeight);
+
+    // 最小化中などサイズ 0 は次フレームに持ち越す
+    if (nowWidth == 0 || nowHeight == 0)
+    {
+        return;
+    }
+
+    CubismUserModelExtend* modelExtend = static_cast<CubismUserModelExtend*>(userModel);
+
+    // Reset 前に D3DPOOL_DEFAULT のリソースを解放する（Cubism シェーダーと Renderer 本体は温存する）
+    // Viewのスプライト・D3DX Effect・オフスクリーンRT解放
+    CubismDirectXView::GetInstance()->OnDeviceLost();
+    // モデルのRenderer内部RT解放
+    if (modelExtend)
+    {
+        Rendering::CubismRenderer_D3D9* renderer = modelExtend->GetRenderer<Rendering::CubismRenderer_D3D9>();
+        if (renderer)
+        {
+            renderer->OnBeforeDeviceReset();
+        }
+        modelExtend->GetRenderBuffer().DestroyRenderTarget();
+    }
+    // テクスチャ全開放
+    _textureManager->ReleaseTextures();
+    // Frameworkが管理するオフスクリーンRTの解放とEffectのロスト処理
+    Csm::Rendering::CubismDeviceInfo_D3D9::OnBeforeDeviceReset(_device);
+
+    // 新しいクライアントサイズでResetする
+    _presentParameters.BackBufferWidth = static_cast<UINT>(nowWidth);
+    _presentParameters.BackBufferHeight = static_cast<UINT>(nowHeight);
+    HRESULT hr = _device->Reset(&_presentParameters);
+    if (FAILED(hr))
+    {
+        LAppPal::PrintLogLn("Fail Direct3D Reset on resize 0x%x - falling back to RecreateDevice", hr);
+        // Resetに失敗した場合はデバイスを再生成する
+        RecreateDevice();
+        return;
+    }
+
+    // Effectの内部リソースを再取得する
+    Csm::Rendering::CubismDeviceInfo_D3D9::OnAfterDeviceReset(_device);
+
+    // Viewのサイズ反映（Initializeは内部でInitializeSpriteを呼び、渡したサイズでスプライトを再生成する）
+    CubismDirectXView::GetInstance()->Initialize(nowWidth, nowHeight);
+
+    // モデルへ新サイズを反映し、テクスチャを再ロードして再Bindする
+    if (modelExtend)
+    {
+        modelExtend->SetRenderTargetSize(
+            static_cast<csmUint32>(nowWidth),
+            static_cast<csmUint32>(nowHeight));
+
+        if (modelExtend->GetModel() != NULL)
+        {
+            modelExtend->SetupTextures();
+        }
+    }
+
+    _deviceLostStep = LostStep::LostStep_None;
+}
+
 void CubismDirectXRenderer::StartFrame() const
 {
     /*
@@ -149,7 +221,7 @@ void CubismDirectXRenderer::StartFrame() const
     }
 }
 
-void CubismDirectXRenderer::EndFrame(CubismUserModel* userModel)
+void CubismDirectXRenderer::EndFrame()
 {
     if (_device)
     {
@@ -160,7 +232,11 @@ void CubismDirectXRenderer::EndFrame(CubismUserModel* userModel)
 
         if (result == D3DERR_DEVICELOST)
         {// ロスト中
-            if (_deviceLostStep == LostStep::LostStep_None)
+            // LostStep_Resize で Reset 前のクリーンアップを行う前に
+            // Present がデバイスロストを返した場合も D3DPOOL_DEFAULT を解放する必要があるため
+            // LostStep_Resize 状態もクリーンアップ対象に含める
+            if (_deviceLostStep == LostStep::LostStep_None
+                || _deviceLostStep == LostStep::LostStep_Resize)
             {
                 // Viewロスト処理
                 CubismDirectXView::GetInstance()->OnDeviceLost();
@@ -179,9 +255,10 @@ void CubismDirectXRenderer::EndFrame(CubismUserModel* userModel)
             result = _device->TestCooperativeLevel();
             if (result == D3DERR_DEVICENOTRESET)
             {
+                D3DPRESENT_PARAMETERS* presentParam = NULL;
                 if (_instance->_isFullScreen && _lostCounter == 0)
                 {
-                    result = _device->Reset(&_presentParametersFull);
+                    presentParam = &_presentParametersFull;
                 }
                 else
                 {
@@ -196,16 +273,17 @@ void CubismDirectXRenderer::EndFrame(CubismUserModel* userModel)
                         _presentParameters.BackBufferHeight = LAppDefine::RenderTargetHeight;
                     }
 
-                    result = _device->Reset(&_presentParameters);
+                    presentParam = &_presentParameters;
                 }
+                result = _device->Reset(presentParam);
                 _lostCounter++;
 
                 if (SUCCEEDED(result))
                 {
-                    // スプライト再作成
-                    CubismDirectXView::GetInstance()->InitializeSprite();
+                    // View とスプライトとレンダラーを Reset に使った実サイズで再初期化する
+                    CubismDirectXView::GetInstance()->Initialize(presentParam->BackBufferWidth, presentParam->BackBufferHeight);
                     // レンダラー再生
-                    RestoreDeviceLost(_device, _presentParameters.BackBufferWidth, _presentParameters.BackBufferHeight);
+                    RestoreDeviceLost(_device, presentParam->BackBufferWidth, presentParam->BackBufferHeight);
 
                     _deviceLostStep = LostStep::LostStep_None;
                 }

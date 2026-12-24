@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -26,7 +26,7 @@
 
 @property (nonatomic, getter=isPaused) BOOL paused;
 
-@property (nonatomic, nullable) id<MetalViewDelegate> delegate;
+@property (nonatomic, nullable, assign) id<MetalViewDelegate> delegate;
 
 - (void)initCommon;
 

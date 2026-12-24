@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -33,6 +33,11 @@
 {
     self = [super init];
     return self;
+}
+
+- (void)dealloc
+{
+    [super dealloc];
 }
 
 - (void)touchesBegan:(float)deviceX DeciveY:(float)deviceY

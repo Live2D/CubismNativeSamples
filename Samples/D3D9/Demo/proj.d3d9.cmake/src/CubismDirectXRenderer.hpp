@@ -54,10 +54,20 @@ public:
     void ReleaseInstance();
 
     /**
-    * @brief   デバイス再作成 ウィンドウサイズ変更の時など
+    * @brief   デバイス再作成 フルスクリーン切替や Reset 失敗のフォールバック用
     *           ロスト対応の+α処理を行う
     */
     void RecreateDevice();
+
+    /**
+    * @brief   ウィンドウサイズ変更時に Device を維持したまま BackBuffer サイズを更新する。
+    *
+    * Reset() ベースで処理するため Cubism シェーダーは再生成されない。
+    * Reset に失敗した場合は RecreateDevice() にフォールバックする。
+    *
+    * @param[in]   userModel   モデルのインスタンス（テクスチャ再 Bind に使用）
+    */
+    void ResizeDevice(Csm::CubismUserModel* userModel);
 
     /**
     * @brief   フレーム最初の行動
@@ -67,12 +77,15 @@ public:
     /**
     * @brief   フレーム最後の行動
     */
-    void EndFrame(CubismUserModel* userModel);
+    void EndFrame();
 
     /**
     * @brief   デバイスロスト対処中かどうか
+    *
+    * LostStep_Resize は Device が有効なまま Reset() を待っている状態のため
+    * 描画スキップ対象には含めない。
     */
-    bool IsLostStep() const { return _deviceLostStep != LostStep_None; }
+    bool IsLostStep() const { return _deviceLostStep != LostStep_None && _deviceLostStep != LostStep_Resize; }
 
     /**
     * @brief   フルスクリーン解像度調査
@@ -87,6 +100,7 @@ public:
         LostStep_None,      ///< 平常
         LostStep_Lost,      ///< ロスト中
         LostStep_ReCreate,  ///< Deviceごと再作成
+        LostStep_Resize,    ///< ウィンドウサイズ変更（Reset で対応しシェーダーを維持する）
     };
 
     bool _isEnd;                                 ///< APP終了を通達する

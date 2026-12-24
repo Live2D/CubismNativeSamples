@@ -27,8 +27,10 @@
 #include "Motion/CubismLipSyncUpdater.hpp"
 #include "Motion/CubismPhysicsUpdater.hpp"
 #include "Motion/CubismPoseUpdater.hpp"
+#include "Utils/CubismRandom.hpp"
 
 using namespace Live2D::Cubism::Framework;
+using namespace Live2D::Cubism::Framework::Utils;
 using namespace Live2D::Cubism::Framework::DefaultParameterId;
 using namespace LAppDefine;
 
@@ -484,7 +486,7 @@ CubismMotionQueueEntryHandle LAppModel::StartRandomMotion(const csmChar* group, 
         return InvalidMotionQueueEntryHandleValue;
     }
 
-    csmInt32 no = rand() % _modelSetting->GetMotionCount(group);
+    csmInt32 no = CubismRandom::RandomPositiveInt32() % _modelSetting->GetMotionCount(group);
 
     return StartMotion(group, no, priority, onFinishedMotionHandler, onBeganMotionHandler);
 }
@@ -557,7 +559,7 @@ void LAppModel::SetRandomExpression()
         return;
     }
 
-    csmInt32 no = rand() % _expressions.GetSize();
+    csmInt32 no = CubismRandom::RandomPositiveInt32() % _expressions.GetSize();
     csmMap<csmString, ACubismMotion*>::const_iterator map_ite;
     csmInt32 i = 0;
     for (map_ite = _expressions.Begin(); map_ite != _expressions.End(); map_ite++)

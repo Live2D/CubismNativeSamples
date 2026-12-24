@@ -32,11 +32,11 @@ public:
     * @brief model3.jsonが置かれたディレクトリとファイルパスからモデルを生成する
     *
     * @param[in]   fileName        ファイルパス
-    * @param[in]   windowWidth     ウィンドウ幅
-    * @param[in]   windowHeight    ウィンドウ高さ
+    * @param[in]   framebufferWidth     フレームバッファ幅
+    * @param[in]   framebufferHeight    フレームバッファ高さ
     *
     */
-    void LoadAssets(const Csm::csmChar* fileName, const Csm::csmInt32 windowWidth, const Csm::csmInt32 windowHeight);
+    void LoadAssets(const Csm::csmChar* fileName, const Csm::csmInt32 framebufferWidth, const Csm::csmInt32 framebufferHeight);
 
     /**
     * @brief モデルの更新
@@ -51,11 +51,11 @@ private:
     *
     * model3.jsonの記述に従ってモデル生成、モーション、物理演算などのコンポーネント生成を行う
     *
-    * @param[in]   windowWidth     ウィンドウ幅
-    * @param[in]   windowHeight    ウィンドウ高さ
+    * @param[in]   framebufferWidth     フレームバッファ幅
+    * @param[in]   framebufferHeight    フレームバッファ高さ
     *
     */
-    void SetupModel(const Csm::csmInt32 windowWidth, const Csm::csmInt32 windowHeight);
+    void SetupModel(const Csm::csmInt32 framebufferWidth, const Csm::csmInt32 framebufferHeight);
 
     /**
     * @brief 引数で指定したモーションの再生を開始する

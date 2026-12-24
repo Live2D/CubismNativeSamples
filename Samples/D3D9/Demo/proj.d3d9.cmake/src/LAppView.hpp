@@ -52,8 +52,11 @@ public:
 
     /**
     * @brief 画像の初期化を行う。
+    *
+    * @param[in]  width   横幅
+    * @param[in]  height  縦幅
     */
-    void InitializeSprite();
+    void InitializeSprite(int width, int height);
 
     /**
     * @brief スプライト系の開放 デバイスロスト時等、に一旦開放する必要がある

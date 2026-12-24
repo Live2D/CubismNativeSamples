@@ -12,7 +12,7 @@ There are restrictions. Please check [NOTICE.md](/NOTICE.md) in the top director
 
 | Third Party | Version |
 | --- | --- |
-| [ios-cmake]    | 4.5.0     |
+| [ios-cmake]    | 4.6.1     |
 | [stb_image.h]  | 2.30      |
 
 For other development environments and operation environments, see [README.md](/README.md) in the top directory.

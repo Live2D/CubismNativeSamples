@@ -143,6 +143,24 @@ public:
     void OnDeviceChanged();
 
     /**
+     * @brief   Reset 直前に各モデルのレンダラー内部の D3DPOOL_DEFAULT 資源と
+     *          _renderBuffer を解放する。
+     *
+     * Renderer 本体・テクスチャ Bind 情報・Cubism シェーダーは温存する。
+     */
+    void OnBeforeDeviceReset();
+
+    /**
+     * @brief   Reset 直後に新ウィンドウサイズを各モデルに反映し、
+     *          レンダラー内部の D3DPOOL_DEFAULT 資源を再作成、
+     *          テクスチャを再ロードしてレンダラーへ再 Bind する。
+     *
+     * @param[in]   width   新しいウィンドウ幅
+     * @param[in]   height  新しいウィンドウ高さ
+     */
+    void OnAfterDeviceReset(Csm::csmUint32 width, Csm::csmUint32 height);
+
+    /**
      * @brief   モデル個数を得る
      * @return  所持モデル個数
      */

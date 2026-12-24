@@ -74,11 +74,6 @@ public:
     void ReleaseSprite();
 
     /**
-    * @brief スプライト系のサイズ再設定
-    */
-    void ResizeSprite();
-
-    /**
     * @brief   モデル1体を描画する直前にコールされる
     */
     void PreModelDraw(CubismUserModelExtend& refModel);

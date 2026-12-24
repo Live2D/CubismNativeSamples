@@ -11,9 +11,9 @@ This is a sample implementation of an application implemented with OpenGL.
 
 | Third Party | Version |
 | --- | --- |
-| [GLEW] | 2.2.0 |
+| [GLEW] | 2.3.1 |
 | [GLFW] | 3.4 |
-| [ios-cmake] | 4.5.0 |
+| [ios-cmake] | 4.6.1 |
 | [stb_image.h] | 2.30 |
 
 For other development environments and operation environments, see [README.md](/README.md) in the top directory.

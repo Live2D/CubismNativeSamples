@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -120,6 +120,16 @@ public:
      */
     int GetWindowHeight() { return _windowHeight; }
 
+    /**
+     * @brief フレームバッファの幅を取得する
+     */
+    int GetFramebufferWidth() { return _framebufferWidth; }
+
+    /**
+     * @brief フレームバッファの高さを取得する
+     */
+    int GetFramebufferHeight() { return _framebufferHeight; }
+
 private:
     /**
     * @brief   コンストラクタ
@@ -149,6 +159,9 @@ private:
 
     int _windowWidth;                            ///< Initialize関数で設定したウィンドウ幅
     int _windowHeight;                           ///< Initialize関数で設定したウィンドウ高さ
+
+    int _framebufferWidth;                       ///< Initialize関数で設定したフレームバッファ幅
+    int _framebufferHeight;                      ///< Initialize関数で設定したフレームバッファ高さ
 };
 
 class EventHandler

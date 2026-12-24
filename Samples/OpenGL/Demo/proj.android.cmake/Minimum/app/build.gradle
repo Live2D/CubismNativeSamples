@@ -18,7 +18,7 @@ android {
                 abiFilters.addAll(PROP_APP_ABI.split(':').collect{ it as String })
             }
         }
-        ndkVersion "26.3.11579264"
+        ndkVersion "30.0.16248370"
     }
     signingConfigs {
         debug {
@@ -35,13 +35,13 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     externalNativeBuild {
         cmake {
             path "CMakeLists.txt"
-            version "3.22.1"
+            version "4.1.2"
         }
     }
     sourceSets.main {

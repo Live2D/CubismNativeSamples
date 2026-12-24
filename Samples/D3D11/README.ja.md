@@ -12,7 +12,9 @@ DirectX 11 で実装したアプリケーションのサンプル実装です。
 | 開発キット | Visual Studio | バージョン |
 | --- | --- | --- |
 | [DirectXTK] | 2017 | March 24, 2022 |
-| [DirectXTK] | 2019 / 2022 | December 31, 2023 |
+| [DirectXTK] | 2019 | October 27, 2025 |
+| [DirectXTK] | 2022 | May 7, 2026 |
+| [DirectXTK] | 2026 | May 7, 2026 |
 
 その他の開発環境・動作確認環境はトップディレクトリにある [README.md](/README.ja.md) を参照してください。
 
@@ -73,6 +75,11 @@ CMake プロジェクトです。
 | 2017 | `setup_msvc2017.bat` |
 | 2019 | `setup_msvc2019.bat` |
 | 2022 | `setup_msvc2022.bat` |
+| 2026 | `setup_msvc2026.bat` |
+
+DirectXTK は Visual Studio のバージョンごとに `DirectXTK_<Visual Studio のバージョン>` ディレクトリ（例: `DirectXTK_2022`）へ保存されます。
+ディレクトリが既に存在し、バージョンがスクリプトと一致する場合はダウンロードをスキップします。
+バージョンが異なる場合は、ディレクトリを削除してダウンロードし直します。
 
 スクリプト内の `XTK_VERSION` を変更することでライブラリのバージョンを指定することが出来ます。
 

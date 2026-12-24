@@ -92,14 +92,6 @@ target_link_libraries(Framework Live2DCubismCore)
 
 add_dependencies(Framework FrameworkShaders)
 
-# Find libraries.
-find_library(COREGRAPHICS_LIBRARY CoreGraphics)
-find_library(FOUNDATION_LIBRARY Foundation)
-find_library(METALKIT_LIBRARY MetalKit)
-find_library(METAL_LIBRARY Metal)
-find_library(QUARTZCORE_LIBRARY QuartzCore)
-find_library(UIKIT_LIBRARY UIKit)
-
 # Make executable app.
 add_executable(${APP_NAME})
 # Add source files.
@@ -107,12 +99,12 @@ add_subdirectory(src)
 # Link libraries to app.
 target_link_libraries(${APP_NAME}
   Framework
-  ${COREGRAPHICS_LIBRARY}
-  ${FOUNDATION_LIBRARY}
-  ${METALKIT_LIBRARY}
-  ${METAL_LIBRARY}
-  ${QUARTZCORE_LIBRARY}
-  ${UIKIT_LIBRARY}
+  "-framework CoreGraphics"
+  "-framework Foundation"
+  "-framework MetalKit"
+  "-framework Metal"
+  "-framework QuartzCore"
+  "-framework UIKit"
 )
 # Specify include directories.
 target_include_directories(${APP_NAME} PRIVATE ${STB_PATH})

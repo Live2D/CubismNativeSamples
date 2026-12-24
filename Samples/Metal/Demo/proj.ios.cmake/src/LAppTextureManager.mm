@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -122,12 +122,10 @@
                   withBytes:png
                 bytesPerRow:bytesPerRow];
 
-    id<CAMetalDrawable> drawable = [((MetalUIView*)viewController.view).metalLayer nextDrawable];
     id<MTLCommandBuffer> commandBuffer = [viewController.commandQueue commandBuffer];
     id<MTLBlitCommandEncoder> blitCommandEncoder = [commandBuffer blitCommandEncoder];
     [blitCommandEncoder generateMipmapsForTexture:texture];
     [blitCommandEncoder endEncoding];
-    [commandBuffer presentDrawable:drawable];
     [commandBuffer commit];
 
     // 解放処理

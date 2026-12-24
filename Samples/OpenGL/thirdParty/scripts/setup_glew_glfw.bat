@@ -1,6 +1,6 @@
 @echo off
 
-set GLEW_VERSION=2.2.0
+set GLEW_VERSION=2.3.1
 set GLFW_VERSION=3.4
 
 set SCRIPT_PATH=%~dp0

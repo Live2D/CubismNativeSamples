@@ -65,6 +65,7 @@ Below is the Visual Studio version for the VC++ version.
 | 141 | Visual Studio 2017 |
 | 142 | Visual Studio 2019 |
 | 143 | Visual Studio 2022 |
+| 145 | Visual Studio 2026 |
 
 Also, the suffix library (`_MD`, `_MDd`, `_MT`, `_MTd`) refers to the [Use Run-Time Library] option used to compile the library.
 

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -434,8 +434,9 @@ void LAppView::InitializeSprite()
 
     x = width * 0.5f;
     y = height * 0.5f;
-    fWidth = static_cast<float>(backgroundTexture->width * 2.0f);
     fHeight = static_cast<float>(height * 0.95f);
+    float ratio = fHeight / static_cast<float>(backgroundTexture->height);
+    fWidth = static_cast<float>(backgroundTexture->width) * ratio;
     _back = new LAppSprite(device, physicalDevice, vkManager, x, y, fWidth, fHeight, backgroundTexture->id,
                            textureImage.GetView(), textureImage.GetSampler(), _descriptorSetLayout);
 
@@ -678,8 +679,9 @@ void LAppView::ResizeSprite(int width, int height)
         {
             x = width * 0.5f;
             y = height * 0.5f;
-            fWidth = static_cast<float>(texInfo->width * 2);
             fHeight = static_cast<float>(height) * 0.95f;
+            float ratio = fHeight / static_cast<float>(texInfo->height);
+            fWidth = static_cast<float>(texInfo->width) * ratio;
             _back->ResetRect(x, y, fWidth, fHeight);
         }
     }

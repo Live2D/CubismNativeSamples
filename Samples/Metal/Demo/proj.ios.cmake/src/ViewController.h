@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -13,7 +13,7 @@
 
 @interface ViewController : UIViewController <MetalViewDelegate>
 
-@property (nonatomic) SceneDelegate *sceneDelegate;
+@property (nonatomic, assign) SceneDelegate *sceneDelegate;
 @property (nonatomic) bool anotherTarget;
 @property (nonatomic) float spriteColorR;
 @property (nonatomic) float spriteColorG;
@@ -23,8 +23,8 @@
 @property (nonatomic) float clearColorG;
 @property (nonatomic) float clearColorB;
 @property (nonatomic) float clearColorA;
-@property (nonatomic) id<MTLCommandQueue> commandQueue;
-@property (nonatomic) id<MTLTexture> depthTexture;
+@property (nonatomic, retain) id<MTLCommandQueue> commandQueue;
+@property (nonatomic, retain) id<MTLTexture> depthTexture;
 
 /**
  * @brief 解放処理

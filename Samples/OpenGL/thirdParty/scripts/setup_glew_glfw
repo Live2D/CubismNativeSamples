@@ -2,7 +2,7 @@
 
 set -ue
 
-GLEW_VERSION=2.2.0
+GLEW_VERSION=2.3.1
 GLFW_VERSION=3.4
 
 SCRIPT_PATH=$(cd $(dirname $0) && pwd)

@@ -397,6 +397,40 @@ void LAppLive2DManager::OnDeviceChanged()
     }
 }
 
+void LAppLive2DManager::OnBeforeDeviceReset()
+{
+    // 各モデルのレンダラー内部の D3DPOOL_DEFAULT 資源と _renderBuffer を解放する。
+    // Renderer 本体は破棄せず、CubismRenderer_D3D9::OnBeforeDeviceReset() で内部 RT のみ解放する。
+    for (csmUint32 i = 0; i < _models.GetSize(); ++i)
+    {
+        Rendering::CubismRenderer_D3D9* renderer = _models[i]->GetRenderer<Rendering::CubismRenderer_D3D9>();
+        if (renderer)
+        {
+            renderer->OnBeforeDeviceReset();
+        }
+        _models[i]->GetRenderBuffer().DestroyRenderTarget();
+    }
+}
+
+void LAppLive2DManager::OnAfterDeviceReset(csmUint32 width, csmUint32 height)
+{
+    // Reset 後、新しいウィンドウサイズを Renderer に反映し、
+    // テクスチャを再ロードしてレンダラーへ再 Bind する。
+    // Renderer 本体は維持されているため、頂点バッファ・クリッピングマネージャはそのまま。
+    // Renderer 内部の D3DPOOL_DEFAULT 資源は次回の描画時に再作成される。
+    for (csmUint32 i = 0; i < _models.GetSize(); ++i)
+    {
+        // 新しいウィンドウサイズを Renderer に反映する。
+        // PreDraw 内のビューポート設定や描画時の RT 寸法はここで決まる。
+        _models[i]->SetRenderTargetSize(width, height);
+
+        if (_models[i]->GetModel() != NULL)
+        {
+            _models[i]->SetupTextures();
+        }
+    }
+}
+
 void LAppLive2DManager::SetViewMatrix(CubismMatrix44* m)
 {
     for (int i = 0; i < 16; i++) {

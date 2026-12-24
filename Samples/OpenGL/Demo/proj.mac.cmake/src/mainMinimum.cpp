@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -20,6 +20,7 @@
 #include "LAppPal.hpp"
 #include "CubismUserModelExtend.hpp"
 #include "MouseActionManager.hpp"
+#include "LAppWindowColorSpace.hpp"
 
 #include <CubismFramework.hpp>
 #include <CubismModelSettingJson.hpp>
@@ -129,6 +130,9 @@ static bool InitializeSystem()
         glfwTerminate();
         return GL_FALSE;
     }
+
+    // Windowの色空間をsRGBに設定
+    SetWindowColorSpaceSrgb(_window);
 
     // Windowのコンテキストをカレントに設定
     glfwMakeContextCurrent(_window);

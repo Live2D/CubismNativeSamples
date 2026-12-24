@@ -60,15 +60,19 @@ CubismDirectXView::~CubismDirectXView()
 {
     _renderBuffer.DestroyRenderTarget();
 
-    _shader->ReleaseShader();
     ReleaseSprite();
 
-    delete _shader;
+    if (_shader)
+    {
+        _shader->ReleaseShader();
+        delete _shader;
+    }
 }
 
 void CubismDirectXView::Initialize(int width, int height)
 {
-    CubismDirectXRenderer::GetInstance()->GetClientSize(_windowWidth, _windowHeight);
+    _windowWidth = width;
+    _windowHeight = height;
 
     LAppView_Common::Initialize(_windowWidth, _windowHeight);
 
@@ -84,6 +88,12 @@ void CubismDirectXView::Render(CubismUserModel* userModel)
 
     // スプライト描画
     CubismDirectXRenderer::GetInstance()->GetClientSize(_windowWidth, _windowHeight);
+
+    // 最小化などでクライアントサイズが 0 のときは投影行列が 0 除算になるため描画をスキップする
+    if (_windowWidth == 0 || _windowHeight == 0)
+    {
+        return;
+    }
 
     //AppViewの初期化
     MouseActionManager_Common::GetInstance()->ViewInitialize(_windowWidth, _windowHeight);
@@ -117,7 +127,6 @@ void CubismDirectXView::InitializeSprite()
     // シェーダ作成
     _shader = new CubismSpriteShader();
 
-    CubismDirectXRenderer::GetInstance()->GetClientSize(_windowWidth, _windowHeight);
     float x = _windowWidth * 0.5f;
     float y = _windowHeight * 0.5f;
     _renderSprite = new CubismSprite(x, y, static_cast<float>(_windowWidth), static_cast<float>(_windowHeight), 0, _shader);
@@ -127,19 +136,6 @@ void CubismDirectXView::ReleaseSprite()
 {
     delete _renderSprite;
     _renderSprite = nullptr;
-}
-
-void CubismDirectXView::ResizeSprite()
-{
-    // 描画領域サイズ
-    CubismDirectXRenderer::GetInstance()->GetClientSize(_windowWidth, _windowHeight);
-
-    if (_renderSprite)
-    {
-        float x = _windowWidth * 0.5f;
-        float y = _windowHeight * 0.5f;
-        _renderSprite->ResetRect(x, y, static_cast<float>(_windowWidth), static_cast<float>(_windowHeight));
-    }
 }
 
 void CubismDirectXView::PreModelDraw(CubismUserModelExtend& refModel)
@@ -235,9 +231,12 @@ void CubismDirectXView::DestroyRenderTarget()
 void CubismDirectXView::OnDeviceLost()
 {
     // シェーダー開放
-    _shader->ReleaseShader();
-    delete _shader;
-    _shader = nullptr;
+    if (_shader)
+    {
+        _shader->ReleaseShader();
+        delete _shader;
+        _shader = nullptr;
+    }
 
     // スプライト開放
     ReleaseSprite();

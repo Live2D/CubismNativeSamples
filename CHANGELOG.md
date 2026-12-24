@@ -5,6 +5,53 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 
+## [5-r.6] - 2026-12-24
+
+### Added
+
+* Add settings to the Metal sample for whether to apply Retina scale and the scale value when creating a `CubismRenderer_Metal` instance.
+* Add support for Visual Studio 2026.
+
+### Changed
+
+* Update Visual Studio 2019 DirectXTK version to `oct2025`.
+* Update Visual Studio 2022 DirectXTK version to `may2026`.
+* Update ios-cmake version to 4.6.1.
+* Update GLEW version to 2.3.1.
+* Change the DirectXTK setup scripts and CMake to use a separate DirectXTK directory for each Visual Studio version. The directory is downloaded again when its saved version differs from the script.
+* Change the character encoding of source files that were inconsistent to UTF-8 with BOM.
+* Change the compile and target SDK version of Android OS to 17.0 (API 37).
+  * Upgrade the version of Android Gradle Plugin from 8.9.1 to 9.1.1.
+  * Upgrade the version of Gradle from 8.11.1 to 9.3.1.
+  * Upgrade the version of NDK from 26.3.11579264 to 30.0.16248370.
+  * Upgrade the version of CMake from 3.22.1 to 4.1.2.
+  * Change the minimum version of Android Studio to Panda 3 | 2025.3.3 Patch 1.
+  * Clean up deprecated build settings (`android.enableJetifier`, root `task clean` definition).
+  * Change the default ProGuard file from `proguard-android.txt` to `proguard-android-optimize.txt`, as the former is no longer supported.
+
+### Fixed
+
+* Fix OpenGL resource reinitialization on Android minimum demo to properly handle EGL context loss.
+* Fix an issue where the Metal sample could briefly display an uninitialized drawable during startup.
+* Add missing property attributes in the Metal sample.
+* Add definition for the `dealloc` method, which had only been declared in the Metal sample.
+* Fix a memory leak in `InitializeSprite()` where `_renderSprite` was not deleted before being re-allocated on window resize in D3D11 minimum demo.
+* Fix the model display and input coordinate conversion after resizing the window in the Vulkan sample on Linux.
+* Fix background image distortion when window size is changed in the Vulkan.
+* Fix D3D9 samples recreating the Direct3D device on window resize by switching to `IDirect3DDevice9::Reset()`, preserving the Cubism renderer and shaders.
+* Fix an issue that the generated random number is the same value every time the application starts.
+* Fix oversaturated colors on wide color gamut displays in the OpenGL sample on macOS by explicitly setting the window color space to sRGB.
+* Fix the Vulkan samples to use the window size for the view and sprites, and the framebuffer size for the model's offscreen render target, when the window is resized.
+* Fix the handling of window minimization and restoration in the Vulkan samples.
+* Fix a build error for Mac Catalyst in the Metal iOS sample when using CMake 3.27 or later.
+
+### Removed
+
+* Remove unnecessary declarations in the OpenGL iOS sample.
+* Remove the linker option for 16KB page size support from the Android samples, as NDK r28 and later produce 16KB-aligned binaries by default.
+  * If you use NDK r27 or earlier, add the linker option `-Wl,-z,max-page-size=16384` explicitly.
+
+
 ## [5-r.5] - 2026-04-02
 
 ### Added
@@ -614,6 +661,7 @@ See [Core Changelog] for details.
 * What was `Package.json` is currently being changed to`cubism-info.yml`.
 
 
+[5-r.6]: https://github.com/Live2D/CubismNativeSamples/compare/5-r.5...5-r.6
 [5-r.5]: https://github.com/Live2D/CubismNativeSamples/compare/5-r.5-beta.3.1...5-r.5
 [5-r.5-beta.3.1]: https://github.com/Live2D/CubismNativeSamples/compare/5-r.5-beta.3...5-r.5-beta.3.1
 [5-r.5-beta.3]: https://github.com/Live2D/CubismNativeSamples/compare/5-r.5-beta.2...5-r.5-beta.3

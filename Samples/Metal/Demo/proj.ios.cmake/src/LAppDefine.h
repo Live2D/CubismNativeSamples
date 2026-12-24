@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -32,6 +32,8 @@ namespace LAppDefine {
     extern const csmFloat32 ViewLogicalMaxRight;    ///< 論理的なビュー座標系の右端の最大値
     extern const csmFloat32 ViewLogicalMaxBottom;   ///< 論理的なビュー座標系の下端の最大値
     extern const csmFloat32 ViewLogicalMaxTop;      ///< 論理的なビュー座標系の上端の最大値
+
+    extern const csmBool RenderTargetRetinaScaleEnable; //< レンダラー作成時にRetinaスケールを適用するかどうか
 
     extern const csmChar* ResourcesPath;            ///< 素材パス
     extern const csmChar* BackImageName;         ///< 背景画像ファイル

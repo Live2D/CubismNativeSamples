@@ -129,6 +129,13 @@ public:
     void OnDeviceLost();
 
     /**
+     * @brief テクスチャをロードする
+     *
+     * Reset 後にテクスチャを再ロードしレンダラーへ再 Bind するため public で公開する。
+     */
+    void SetupTextures();
+
+    /**
      * @brief   .moc3ファイルの整合性をチェックする
      *
      * @param[in]   mocName MOC3ファイル名
@@ -152,12 +159,6 @@ private:
      *
      */
     void SetupModel(Csm::ICubismModelSetting* setting);
-
-    /**
-     * @brief テクスチャをロードする
-     *
-     */
-    void SetupTextures();
 
     /**
      * @brief   モーションデータをグループ名から一括でロードする。<br>

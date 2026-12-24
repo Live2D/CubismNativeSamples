@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
  * Use of this source code is governed by the Live2D Open Software license
@@ -17,6 +17,7 @@
 #include "LAppDefine.hpp"
 #include "LAppLive2DManager.hpp"
 #include "LAppTextureManager.hpp"
+#include "LAppWindowColorSpace.hpp"
 
 using namespace Csm;
 using namespace std;
@@ -74,6 +75,9 @@ bool LAppDelegate::Initialize()
         glfwTerminate();
         return GL_FALSE;
     }
+
+    // Windowの色空間をsRGBに設定
+    SetWindowColorSpaceSrgb(_window);
 
     // Windowのコンテキストをカレントに設定
     glfwMakeContextCurrent(_window);
